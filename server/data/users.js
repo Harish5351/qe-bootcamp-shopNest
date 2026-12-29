@@ -14,3 +14,7 @@ export function findUserByUsername(username) {
 export function usernameExists(username) {
   return users.some((u) => u.username === username);
 }
+
+export function findUserById(id) {
+  return users.find((u) => u.id === id);
+}

@@ -65,6 +65,17 @@ export const submitReview = (productId, { rating, text }, token) =>
     body: JSON.stringify({ rating, text })
   });
 
+export const getQuestions = (productId) => request(`/products/${productId}/questions`);
+
+export const submitQuestion = (productId, text) =>
+  request(`/products/${productId}/questions`, { method: "POST", body: JSON.stringify({ text }) });
+
+export const submitAnswer = (productId, questionId, text) =>
+  request(`/products/${productId}/questions/${questionId}/answers`, {
+    method: "POST",
+    body: JSON.stringify({ text })
+  });
+
 export const getOrders = () => request("/orders");
 
 export const getOrder = (orderId) => request(`/orders/${encodeURIComponent(orderId)}`);

@@ -1,0 +1,201 @@
+openapi: 3.0.3
+info:
+  title: Product Q&A module (SHOP-ST-042)
+  description: >-
+    Questions and nested answers on a product (SHOP-ST-042). Reading is public; asking and
+    answering need a login token. Data is held in memory and is lost when the server restarts.
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000
+tags:
+  - name: Product Q&A
+paths:
+  /api/products/{id}/questions:
+    parameters:
+      - $ref: "#/components/parameters/ProductId"
+    get:
+      operationId: getProductQuestions
+      summary: List a product's questions with their answers, most recent first
+      tags: [Product Q&A]
+      responses:
+        "200":
+          description: The product's questions (empty when none have been asked)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionList"
+        "404":
+          $ref: "#/components/responses/ProductNotFound"
+    post:
+      operationId: createProductQuestion
+      summary: Ask a question about a product
+      tags: [Product Q&A]
+      security:
+        - bearerAuth: []
+      requestBody:
+        $ref: "#/components/requestBodies/QaText"
+      responses:
+        "201":
+          description: Question created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [question, questions]
+                properties:
+                  question:
+                    $ref: "#/components/schemas/Question"
+                  questions:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Question"
+        "400":
+          description: Text is missing, blank, not a string, or longer than 1000 characters after trimming
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                required:
+                  value: { error: Question text is required }
+                tooLong:
+                  value: { error: Question text must be at most 1000 characters }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/ProductNotFound"
+  /api/products/{id}/questions/{questionId}/answers:
+    parameters:
+      - $ref: "#/components/parameters/ProductId"
+      - name: questionId
+        in: path
+        required: true
+        description: Id of a question that belongs to this product
+        schema:
+          type: integer
+    post:
+      operationId: createQuestionAnswer
+      summary: Answer a question
+      tags: [Product Q&A]
+      security:
+        - bearerAuth: []
+      requestBody:
+        $ref: "#/components/requestBodies/QaText"
+      responses:
+        "201":
+          description: Answer created and nested under its question
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [answer, questions]
+                properties:
+                  answer:
+                    $ref: "#/components/schemas/Answer"
+                  questions:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Question"
+        "400":
+          description: Text is missing, blank, not a string, or longer than 1000 characters after trimming
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                required:
+                  value: { error: Answer text is required }
+                tooLong:
+                  value: { error: Answer text must be at most 1000 characters }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Product not found, or the question does not exist on this product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                product:
+                  value: { error: Product not found }
+                question:
+                  value: { error: Question not found }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token returned by POST /api/auth/login
+  parameters:
+    ProductId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+  requestBodies:
+    QaText:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [text]
+            properties:
+              text:
+                type: string
+                minLength: 1
+                pattern: '\S'
+                description: Trimmed before it is validated and stored; must contain a non-space character and be at most 1000 characters after trimming
+  responses:
+    ProductNotFound:
+      description: Product not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example: { error: Product not found }
+    Unauthorized:
+      description: Login token is missing, malformed or unknown
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example: { error: Authentication required }
+  schemas:
+    Answer:
+      type: object
+      required: [id, userId, username, text, createdAt]
+      properties:
+        id: { type: integer }
+        userId: { type: integer }
+        username: { type: string }
+        text: { type: string }
+        createdAt: { type: string, format: date-time }
+    Question:
+      type: object
+      required: [id, productId, userId, username, text, createdAt, answers]
+      properties:
+        id: { type: integer }
+        productId: { type: integer }
+        userId: { type: integer }
+        username: { type: string }
+        text: { type: string }
+        createdAt: { type: string, format: date-time }
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Answer"
+    QuestionList:
+      type: object
+      required: [questions]
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }

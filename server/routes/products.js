@@ -2,6 +2,7 @@ import { Router } from "express";
 import { getAllProducts, getProductById, getProductsByCategory } from "../data/products.js";
 import { getRatingSummary } from "../data/reviews.js";
 import reviewsRouter from "./reviews.js";
+import questionsRouter from "./questions.js";
 
 const router = Router();
 
@@ -14,6 +15,7 @@ router.get("/", (req, res) => {
 });
 
 router.use("/:id/reviews", reviewsRouter);
+router.use("/:id/questions", questionsRouter);
 
 router.get("/:id", (req, res) => {
   const product = getProductById(req.params.id);

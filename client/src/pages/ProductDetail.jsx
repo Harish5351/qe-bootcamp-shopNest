@@ -5,6 +5,7 @@ import { getSessionId } from "../utils/session.js";
 import { showToast } from "../utils/toast.js";
 import { flyToCart } from "../utils/flyToCart.js";
 import ReviewsSection from "../components/ReviewsSection.jsx";
+import QuestionsSection from "../components/QuestionsSection.jsx";
 import RatingBadge from "../components/RatingBadge.jsx";
 import { notifyCartChanged, nextCartSeq } from "../utils/cartEvents.js";
 
@@ -45,6 +46,7 @@ export default function ProductDetail() {
         productId={product.id}
         onSummaryChange={(summary) => setProduct((p) => ({ ...p, ...summary }))}
       />
+      <QuestionsSection key={product.id} productId={product.id} />
     </div>
   );
 }

@@ -870,6 +870,15 @@ textarea:focus {
 .review-list li { border-top: 1px solid #e5e8ec; padding: 12px 0; }
 .review-head { display: flex; align-items: center; gap: 10px; }
 
+/* Product Q&A */
+.questions { margin-top: 32px; max-width: 720px; }
+.qa-form { margin: 16px 0; }
+.qa-form textarea { min-height: 70px; }
+.question-list, .answer-list { list-style: none; padding: 0; margin: 0; }
+.question-list > li { border-top: 1px solid #e5e8ec; padding: 12px 0; overflow-wrap: anywhere; }
+.answer-list { margin-left: 16px; padding-left: 12px; border-left: 3px solid #e5e8ec; }
+.answer-list li { padding: 6px 0; }
+
 /* Order history */
 .order-list {
   list-style: none;
